@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <link rel="stylesheet" href="src/css/style.css" />
+  <title>Login- | KitchenLink</title>
+</head>
+
+<body>
+  <div class="container" id="container">
+    <div class="form-container sign-in">
+      <form action="/KitchenLink/src/php/login_handler.php" method="POST">
+        <h1>Iniciar Sesión</h1>
+        <span>Ingresa tu nombre de usuario y contraseña</span>
+        <input type="text" placeholder="Nombre de usuario" name="user" required />
+        <input type="password" placeholder="Contraseña" name="password" required />
+        <a href="#">¿Olvidaste tu contraseña?</a>
+        <button type="submit">Iniciar Sesión</button>
+      </form>
+    </div>
+    <div class="toggle-container">
+      <div class="toggle">
+        <div class="toggle-panel toggle-right">
+          <h1>¡Hola!</h1>
+          <img src="src/images/logos/La Mare Mestiza.png" alt="Logo de La Mare Metiza"
+            style="max-width: 80%; margin-top: 20px;" />
+          <p>¿Eres nuevo? habla al gerente para que te apoye en el proceso de registro.</p>
+          <a href="register.html">
+            <button class="hidden">Regístrate</button>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div> </div> <script>
+    // PASO 1: La función que simula el interceptor
+    async function apiFetch(url, options = {}) {
+      try {
+        const response = await fetch(url, options);
+
+        // El interceptor que revisa si el token es inválido (error 401)
+        if (response.status === 401) {
+          console.error("Error de autorización. Redirigiendo al login.");
+          alert("Tu sesión ha expirado. Por favor, inicia sesión de nuevo.");
+          window.location.href = '/KitchenLink/index.html'; 
+          return Promise.reject('No autorizado');
+        }
+
+        // Si no hay errores, devuelve la respuesta en formato JSON
+        return response.json(); 
+
+      } catch (error) {
+        console.error('Hubo un error en la petición fetch:', error);
+        return Promise.reject(error);
+      }
+    }
+
+
+    // PASO 2: El código que usa la función para el formulario de login
+    const loginForm = document.querySelector('.form-container.sign-in form');
+
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault(); // Evita que la página se recargue
+
+      const formData = new FormData(loginForm);
+
+      try {
+        const data = await apiFetch(loginForm.action, {
+          method: 'POST',
+          body: formData
+        });
+
+        if (data.jwt) {
+          console.log('Login exitoso');
+          // Guardamos el token para usarlo en otras partes de la web
+          localStorage.setItem('jwt_token', data.jwt);
+          // Redirigimos al dashboard
+          window.location.href = '/KitchenLink/dashboard.php';
+        } else if (data.error) {
+          alert('Error: ' + data.error);
+        }
+
+      } catch (error) {
+        console.error('La petición de login falló:', error);
+        alert('Ocurrió un error inesperado. Intenta de nuevo.');
+      }
+    });
+  </script>
+  </body>
+
+</html>
+</body>
+
+</html>
